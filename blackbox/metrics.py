@@ -24,6 +24,15 @@ def percentile(values: Sequence[float], p: float) -> float | None:
     return data[lo] + (data[hi] - data[lo]) * (rank - lo)
 
 
+def request_cost(row: dict[str, Any]) -> float | None:
+    """Recorded cost; $0 when no model produced tokens (gated refusal, failed call); None if unpriced."""
+    if row.get("cost_usd") is not None:
+        return row["cost_usd"]
+    if row.get("model") is None:
+        return 0.0
+    return None
+
+
 def _mean(values: Iterable[float | None]) -> float | None:
     vals = [v for v in values if v is not None]
     return sum(vals) / len(vals) if vals else None
@@ -37,7 +46,8 @@ def summarize(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
     """KPIs for a set of trace rows (dicts as returned by Store.rows()).
 
     - latency p50/p95: over all requests (ms)
-    - cost_per_request: mean of priced requests; total_cost: sum
+    - cost_per_request: mean over priced requests (requests that never got tokens
+      from a model count as $0; a model without a price is "unpriced" and excluded)
     - citation_coverage: cited claims / all claims, over answered requests (micro-average)
     - faithfulness: supported claims / all claims (micro-average)
     - refusal_rate: refused / non-error requests
@@ -54,7 +64,7 @@ def summarize(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
     cited = sum(r.get("n_cited") or 0 for r in answered)
     unsupported = sum(r.get("n_unsupported") or 0 for r in answered)
     flagged = [r for r in answered if (r.get("n_unsupported") or 0) > 0]
-    costs = [r.get("cost_usd") for r in rows if r.get("cost_usd") is not None]
+    costs = [c for c in (request_cost(r) for r in rows) if c is not None]
     latencies = [r["latency_ms"] for r in rows if r.get("latency_ms") is not None]
     return {
         "requests": n,

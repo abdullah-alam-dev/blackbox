@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any, Callable
+
+from . import text as T
 
 #: Which recorded chunk stage belongs to which span (demo naming; other spans still appear).
 STAGE_FOR_SPAN = {"retrieve": "retrieved", "rerank": "reranked", "build_prompt": "prompt"}
@@ -75,6 +78,23 @@ def timeline(trace: dict[str, Any]) -> list[dict[str, Any]]:
     return events
 
 
+def mark_terms(text: str, terms: list[str] | set[str]) -> list[list[Any]]:
+    """Split ``text`` into [segment, is_match] pairs; a word matches if its stem is in ``terms``."""
+    terms = set(terms)
+    out: list[list[Any]] = []
+    for piece in re.split(r"([A-Za-z]+|\d+(?:[.,]\d+)*)", text):
+        if not piece:
+            continue
+        low = piece.lower()
+        hit = bool(re.fullmatch(r"[A-Za-z]+|\d+(?:[.,]\d+)*", piece)) and (
+            (T.normalize_number(low) if low[0].isdigit() else T.stem(low)) in terms)
+        if out and out[-1][1] == hit:
+            out[-1][0] += piece
+        else:
+            out.append([piece, hit])
+    return out
+
+
 def explain(trace: dict[str, Any]) -> list[dict[str, Any]]:
     """Per claim: verdict + the exact chunk behind it (with its metadata), or None if unsupported."""
     analysis = trace.get("analysis") or {}
@@ -82,7 +102,12 @@ def explain(trace: dict[str, Any]) -> list[dict[str, Any]]:
     out = []
     for claim in analysis.get("claims", []):
         chunk = passages[claim["passage"] - 1] if claim.get("passage") and claim["passage"] <= len(passages) else None
-        out.append({**claim, "chunk": chunk if claim["supported"] else None, "closest_chunk": chunk})
+        out.append({
+            **claim,
+            "chunk": chunk if claim["supported"] else None,
+            "closest_chunk": chunk,
+            "evidence_marked": mark_terms(claim["evidence"], claim["matched_terms"]) if claim.get("evidence") else [],
+        })
     return out
 
 

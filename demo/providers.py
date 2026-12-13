@@ -138,13 +138,13 @@ class FakeLLM:
         q_terms = T.content_set(question) - self.domain_terms
 
         # Weight question terms by how rare they are across the context sentences
-        # (IDF over what the model can see): distinctive words matter more. Terms the
-        # context never mentions get weight 1, like the most common words.
+        # (IDF over what the model can see): distinctive words matter more. Smoothed so
+        # every weight is >= 1; terms the context never mentions get exactly 1.
         units = [(n, title, sent, T.content_set(sent), T.content_set(title))
                  for n, title, body in passages for sent in T.split_sentences(body)]
         n_units = max(len(units), 1)
         df = {t: sum(1 for u in units if t in u[3]) for t in q_terms}
-        weight = {t: 1 + math.log(n_units / (1 + df[t])) if df[t] else 1.0 for t in q_terms}
+        weight = {t: 1 + math.log((1 + n_units) / (1 + df[t])) if df[t] else 1.0 for t in q_terms}
         total = sum(weight.values())
 
         scored = []

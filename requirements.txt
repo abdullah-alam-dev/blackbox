@@ -1,0 +1,28 @@
+# Verified together on Python 3.14.5 (Windows) and Python 3.11 (see README "Verification").
+# Dashboard
+fastapi==0.168.0
+starlette==1.10.0
+pydantic==2.14.4
+pydantic_core==2.50.5
+uvicorn==0.56.0
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+click==8.5.1
+colorama==0.4.6
+h11==0.16.0
+idna==3.22
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+# Tests (FastAPI TestClient transport)
+pytest==9.2.0
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+Pygments==2.21.0
+httpx2==2.18.1
+httpcore2==2.18.1
+certifi==2026.11.20
+truststore==0.10.5
+# This repo (installs the `blackbox` command)
+-e .

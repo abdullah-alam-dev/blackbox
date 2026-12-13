@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blackbox-flight-recorder"
+version = "0.1.0"
+description = "BLACK BOX - the flight recorder for AI apps: tracing, replay, deterministic evals and a regression gate for LLM/RAG apps."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = []  # the tracer SDK, evals and CLI are stdlib-only; the dashboard needs fastapi + uvicorn
+
+[project.optional-dependencies]
+dashboard = ["fastapi>=0.110", "uvicorn>=0.29"]
+
+[project.scripts]
+blackbox = "blackbox.cli:main"
+
+[tool.setuptools]
+packages = ["blackbox", "demo"]
+
+[tool.setuptools.package-data]
+demo = ["docs/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
