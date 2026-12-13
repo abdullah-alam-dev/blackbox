@@ -1,5 +1,7 @@
 # BLACK BOX — the flight recorder for AI apps
 
+**▶ Live demo: https://abdullah-alam-dev.github.io/blackbox/**. It runs entirely in your browser (Python via Pyodide), with no server and no sign-up.
+
 **Planes have black boxes. AI apps don't.** When an LLM app gives a wrong answer, nobody can replay what happened.
 BLACK BOX records every LLM request end to end (prompt, retrieved chunks, reranker order, model, tokens, latency, cost, answer and citations).
 It lets you replay any bad answer step by step and shows the exact chunk behind every claim, flagging in red the claims that have none.
@@ -63,6 +65,26 @@ uvicorn app:app                      # → http://localhost:8000
 
 On first start the app seeds a simulated week of demo traffic (168 requests, about 20 s) into `blackbox.db`, and the dashboard fills up live as the requests run.
 Use the **Ask** box to send your own questions through either release, and **Re-execute** to prove a trace replays byte for byte.
+
+## Live demo (GitHub Pages, in-browser Python)
+
+The live link is the same dashboard, but there's no server behind it. GitHub Pages serves static files, and [Pyodide](https://pyodide.org) (CPython compiled to WebAssembly, v314.0.8 from the jsDelivr CDN) runs this repo's Python in your tab.
+The page calls `web.handle(method, path, body)` instead of `fetch`. `router.py` holds the endpoint logic, and both `app.py` (FastAPI) and `web.py` (browser) use it.
+
+| | `uvicorn app:app` (server) | live demo (browser) |
+|---|---|---|
+| demo data | seeded on first start in a background thread (~20 s) | **pre-seeded at build time** and shipped as `demo.db`. The browser has no threads, so nothing is seeded on page load. |
+| FakeLLM network delay | slept, then measured | **skipped**, because the browser can't block-sleep. Delay never changes answer text, so answers, scores and the golden fingerprint `e575b0c98a7e302c` are identical. |
+| LLM providers | FakeLLM, or any OpenAI-compatible endpoint / Gemini | **FakeLLM only**. The real providers need network sockets, which the browser runtime doesn't have. |
+| storage | SQLite file (WAL) | SQLite file on Pyodide's IDBFS (IndexedDB), synced after every write. Your traces and eval runs survive a reload; **Reset demo data** restores the shipped database. |
+
+On first load you'll see real progress: downloading the engine, loading sqlite3, loading the demo data, ready. That takes about 13–15 s, mostly the engine download. If the CDN can't be reached, the page says so and offers **Retry**.
+Seeded latency on the live site was measured on the GitHub Actions build machine, so it differs from the local numbers below. Every other number is deterministic and identical.
+
+How the site gets built and checked:
+* CI (`.github/workflows/ci.yml`) runs on every push to `master`. First the tests and gate checks; then `python scripts/build_site.py` builds the site. If those checks pass, CI deploys it to the `gh-pages` branch.
+* The build seeds the DB and zips the Python sources. It then smoke-tests the exact shipped files with FastAPI made unimportable, the way the browser runs them: 168 traces, the flagged SSO claim, byte-identical re-execution, golden fingerprint, a planted regression exiting 1, and reset. The build fails if any of these is off.
+* `scripts/e2e_live.py` plays the live site in real Chrome through Playwright, on a desktop viewport and at 375 px. It loads the overview and charts, asks a question, replays a flagged trace, runs evals, and checks that data persists across a reload. It fails on any console, page or network error.
 
 ## SDK in 5 lines
 
@@ -189,8 +211,10 @@ The provider (`OpenAICompatibleLLM`, stdlib `urllib`, temperature 0) is covered 
 blackbox/   tracer.py (SDK) · store.py (SQLite) · faithfulness.py · metrics.py · replay.py · evals.py · cli.py · pricing.py · text.py
 demo/       docs/ (33 docs, 3 archived) · retrieval.py · providers.py · rag.py · traffic.py (dev set) · seed.py
 evals/      golden.jsonl (60 cases) · baseline.json
-app.py      FastAPI API + dashboard     static/index.html  (one page, vanilla JS, hand-drawn SVG charts)
-tests/      80 pytest tests             scripts/bench_overhead.py     .github/workflows/ci.yml
+router.py   framework-free API logic    app.py  FastAPI server      web.py  browser (Pyodide) entry point
+static/index.html  one page, vanilla JS, hand-drawn SVG charts; server mode or static mode
+tests/      80 pytest tests             .github/workflows/ci.yml  (tests + gate on 3.11-3.14, then deploy)
+scripts/    bench_overhead.py · build_site.py (static site + smoke test) · e2e_live.py (Playwright, real Chrome)
 ```
 
 ## Verification

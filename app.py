@@ -1,5 +1,8 @@
 """BLACK BOX dashboard + API.  Run:  uvicorn app:app  ->  http://localhost:8000
 
+The endpoint logic lives in ``router.py`` (framework-free, shared with the browser build
+``web.py``); this module only adds HTTP plumbing, validation and the background seeding.
+
 Environment:
   BLACKBOX_DB        trace database path (default: blackbox.db)
   BLACKBOX_AUTOSEED  1 (default) seeds a simulated week of demo traffic when the DB is empty
@@ -13,18 +16,17 @@ import threading
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Callable, Literal
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 import blackbox
-from blackbox import metrics, replay
-from blackbox.pricing import DEMO_MODEL
 from blackbox.store import Store
-from demo.providers import FakeLLM, ProviderError, provider_from_env
+from demo.providers import provider_from_env
 from demo.rag import PRESETS, RAGApp
+from router import EVAL_RUNS, Api, ApiError
 
 STATIC = Path(__file__).parent / "static"
 
@@ -34,46 +36,57 @@ class AskBody(BaseModel):
     preset: Literal["v1", "v2"] = "v2"
 
 
+class EvalRunBody(BaseModel):
+    run: Literal[tuple(EVAL_RUNS)] = "baseline"  # type: ignore[valid-type]
+
+
 class State:
-    store: Store
-    seeding: bool = False
-    seed_error: str | None = None
-    apps: dict[str, RAGApp] = {}
+    api: Api | None = None
 
 
 state = State()
 
 
-def _seed_in_background(store: Store) -> None:
+def _seed_in_background(api: Api) -> None:
     from demo.seed import seed
 
-    state.seeding = True
+    api.seeding = True
     try:
-        seed(store, simulate_latency=True, reset=False)
+        seed(api.store, simulate_latency=True, reset=False)
     except Exception as exc:  # surfaced on /api/health
-        state.seed_error = f"{type(exc).__name__}: {exc}"
+        api.seed_error = f"{type(exc).__name__}: {exc}"
     finally:
-        blackbox.enable(store=store)
-        state.seeding = False
+        blackbox.enable(store=api.store)
+        api.seeding = False
+
+
+def _call(fn: Callable[..., Any], *args: Any) -> Any:
+    try:
+        return fn(*args)
+    except ApiError as exc:
+        raise HTTPException(exc.status, exc.detail) from exc
 
 
 def create_app(db_path: str | None = None, autoseed: bool | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         path = db_path or os.environ.get("BLACKBOX_DB", "blackbox.db")
-        state.store = Store(path)
-        state.seed_error = None
-        blackbox.enable(store=state.store)
+        store = Store(path)
+        blackbox.enable(store=store)
         llm = provider_from_env(simulate_latency=True, seed=int(time.time()))
-        state.apps = {name: RAGApp(cfg, llm=llm) for name, cfg in PRESETS.items()}
+        state.api = api = Api(store, {name: RAGApp(cfg, llm=llm) for name, cfg in PRESETS.items()})
         seed_wanted = autoseed if autoseed is not None else os.environ.get("BLACKBOX_AUTOSEED", "1") != "0"
-        if seed_wanted and state.store.count() == 0:
-            state.seeding = True
-            threading.Thread(target=_seed_in_background, args=(state.store,), daemon=True).start()
+        if seed_wanted and store.count() == 0:
+            api.seeding = True
+            threading.Thread(target=_seed_in_background, args=(api,), daemon=True).start()
         yield
         blackbox.disable()
 
     app = FastAPI(title="BLACK BOX", description="The flight recorder for AI apps", lifespan=lifespan)
+
+    def api() -> Api:
+        assert state.api is not None
+        return state.api
 
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:
@@ -81,23 +94,15 @@ def create_app(db_path: str | None = None, autoseed: bool | None = None) -> Fast
 
     @app.get("/api/health")
     def health() -> dict[str, Any]:
-        return {"ok": True, "traces": state.store.count(), "seeding": state.seeding,
-                "seed_error": state.seed_error, "version": blackbox.__version__}
+        return api().health()
 
     @app.get("/api/summary")
     def summary(version: str | None = None) -> dict[str, Any]:
-        rows = state.store.rows(version)
-        return {
-            "summary": metrics.summarize(rows),
-            "by_version": {v: metrics.summarize(state.store.rows(v)) for v in state.store.versions()},
-            "stage_latency": metrics.stage_latency(state.store.all_spans()),
-            "versions": state.store.versions(),
-            "seeding": state.seeding,
-        }
+        return api().summary(version)
 
     @app.get("/api/timeseries")
     def timeseries(version: str | None = None) -> list[dict[str, Any]]:
-        return metrics.timeseries(state.store.rows(version))
+        return api().timeseries(version)
 
     @app.get("/api/traces")
     def traces(
@@ -107,41 +112,27 @@ def create_app(db_path: str | None = None, autoseed: bool | None = None) -> Fast
         limit: int = Query(100, ge=1, le=500),
         offset: int = Query(0, ge=0),
     ) -> list[dict[str, Any]]:
-        return state.store.list_traces(status=status, version=version, q=q, limit=limit, offset=offset)
+        return api().traces(status, version, q, limit, offset)
 
     @app.get("/api/traces/{trace_id}")
     def trace_detail(trace_id: str) -> dict[str, Any]:
-        t = state.store.get_trace(trace_id)
-        if t is None:
-            raise HTTPException(404, "trace not found")
-        return {"trace": t, "timeline": replay.timeline(t), "claims": replay.explain(t)}
+        return _call(api().trace_detail, trace_id)
 
     @app.post("/api/traces/{trace_id}/reexecute")
     def reexecute(trace_id: str) -> dict[str, Any]:
-        t = state.store.get_trace(trace_id)
-        if t is None:
-            raise HTTPException(404, "trace not found")
-        if t.get("model") != DEMO_MODEL:
-            return {"replayable": False, "reason": f"deterministic re-execution needs {DEMO_MODEL}"}
-        llm = FakeLLM()
-        return replay.reexecute(t, lambda system, user: llm.complete(system, user).text)
+        return _call(api().reexecute, trace_id)
 
     @app.post("/api/ask")
     def ask(body: AskBody) -> dict[str, Any]:
-        if state.seeding:
-            raise HTTPException(503, "demo data is still being seeded, try again in a few seconds")
-        tracer = blackbox.get_tracer()
-        if tracer is None or tracer.store is not state.store:  # never ask without recording
-            blackbox.enable(store=state.store)
-        try:
-            res = state.apps[body.preset].ask(body.question.strip())
-        except ProviderError as exc:
-            raise HTTPException(502, str(exc)) from exc
-        return res.to_dict()
+        return _call(api().ask, body.question, body.preset)
 
     @app.get("/api/evals")
     def eval_runs() -> list[dict[str, Any]]:
-        return state.store.list_eval_runs()
+        return api().eval_runs()
+
+    @app.post("/api/evals/run")
+    def run_eval(body: EvalRunBody) -> dict[str, Any]:
+        return _call(api().run_eval, body.run)
 
     return app
 

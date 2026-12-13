@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BLACK BOX — the flight recorder for AI apps</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='6' fill='%23000' stroke='%23fbb315' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23dc3c3d'/%3E%3C/svg%3E">
 <style>
 :root {
   color-scheme: dark;
@@ -112,7 +113,40 @@ pre { background: #0d0f12; border: 1px solid var(--line); border-radius: 8px; pa
 .note { color: var(--text-faint); font-size: 12px; margin-top: 8px; }
 .sr { position: absolute; left: -9999px; }
 body.focus .pitch, body.focus .toolbar, body.focus .kpis, body.focus .charts, body.focus .evals { display: none; }
+.boot { position: fixed; inset: 0; background: #0b0b0bf2; z-index: 20; display: none; place-items: center; padding: 20px; }
+.boot.on { display: grid; }
+.boot .panel { width: min(520px, 100%); background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+.boot h2 { margin: 0 0 4px; font: 700 18px var(--mono); letter-spacing: .12em; }
+.boot ol { list-style: none; padding: 0; margin: 14px 0 0; }
+.boot li { display: flex; gap: 10px; align-items: baseline; padding: 5px 0; color: var(--text-faint); font-size: 14px; }
+.boot li .ic { width: 18px; font-family: var(--mono); }
+.boot li.run { color: var(--text-primary); } .boot li.run .ic::before { content: "▸"; color: var(--amber); }
+.boot li.done { color: var(--text-secondary); } .boot li.done .ic::before { content: "✓"; color: var(--good); }
+.boot li.fail { color: #ff8a8a; } .boot li.fail .ic::before { content: "✖"; color: var(--critical); }
+.boot li .t { margin-left: auto; font: 12px var(--mono); color: var(--text-faint); }
+.boot .err { display: none; margin-top: 12px; color: #ff8a8a; font-size: 13px; }
+.boot .err.on { display: block; }
+.banner { background: #102033; border: 1px solid #1f3b5c; color: #b9d7f7; border-radius: 10px; padding: 8px 12px; font-size: 13px; margin: 10px 0 0; display: none; }
+.banner.on { display: block; }
+.runbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.runbar select { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
 @media (max-width: 1200px) { .kpis { grid-template-columns: repeat(3, 1fr); } .charts { grid-template-columns: 1fr 1fr; } .main { grid-template-columns: 1fr; } .pitch { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 700px) {
+  .wrap { padding: 12px 10px 40px; }
+  .pitch, .charts { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi .v { font-size: 18px; }
+  .live { margin-left: 0; }
+  .logo h1 { font-size: 18px; }
+  .seg { flex-wrap: wrap; } .seg button { padding: 6px 9px; }
+  .main > *, .card { min-width: 0; }
+  .list { max-height: 520px; }
+  table.ch, .evals table { display: block; overflow-x: auto; }
+  table.ch td { word-break: break-word; }
+  .ask { flex-wrap: wrap; } .ask input { min-width: 0; flex-basis: 100%; }
+  pre { max-width: 100%; }
+  .meta { word-break: break-all; }
+}
 </style>
 </head>
 <body>
@@ -133,7 +167,9 @@ body.focus .pitch, body.focus .toolbar, body.focus .kpis, body.focus .charts, bo
     <label for="ver">Release</label>
     <div class="seg" id="ver" role="group" aria-label="Filter by release"></div>
     <span class="note" id="dataNote" style="margin:0"></span>
+    <button class="btn" id="resetBtn" style="display:none;margin-left:auto" title="Delete traces and eval runs you added in this browser and restore the shipped demo database">Reset demo data</button>
   </div>
+  <div class="banner" id="staticBanner" role="note"></div>
 
   <section class="kpis" id="kpis" aria-label="Key metrics"></section>
   <section class="charts" id="charts" aria-label="Metrics over time"></section>
@@ -141,6 +177,17 @@ body.focus .pitch, body.focus .toolbar, body.focus .kpis, body.focus .charts, bo
   <section class="card evals" style="margin-top:10px">
     <h3>Golden eval runs &amp; regression gate</h3>
     <div class="sub">Real runs of the 60-case golden set (deterministic checks — no LLM-as-judge). Gate = every metric ≥ the release 1.4.0 baseline.</div>
+    <div class="runbar">
+      <label for="evalRun" class="note" style="margin:0">Run the golden set now:</label>
+      <select id="evalRun">
+        <option value="baseline">release 1.4.0 (shipped config)</option>
+        <option value="v1">release 1.3.0 (the buggy release)</option>
+        <option value="regress-prompt">planted regression: loose v1 prompt</option>
+        <option value="regress-retriever">planted regression: BM25-only retrieval</option>
+      </select>
+      <button class="btn primary" id="evalBtn">Run eval</button>
+      <span class="note" id="evalOut" style="margin:0" aria-live="polite"></span>
+    </div>
     <div id="evals" style="overflow-x:auto;margin-top:6px"></div>
   </section>
 
@@ -157,6 +204,19 @@ body.focus .pitch, body.focus .toolbar, body.focus .kpis, body.focus .charts, bo
   </section>
 </div>
 <div class="tip" id="tip"></div>
+<div class="boot" id="boot" role="dialog" aria-modal="true" aria-labelledby="bootTitle">
+  <div class="panel">
+    <h2 id="bootTitle">BLACK BOX</h2>
+    <div class="note" style="margin:0">Starting the flight recorder in your browser — Python runs here via WebAssembly, no server involved.</div>
+    <ol id="bootSteps">
+      <li data-step="engine"><span class="ic"></span>Downloading the Python engine (Pyodide)<span class="t"></span></li>
+      <li data-step="sqlite"><span class="ic"></span>Loading sqlite3<span class="t"></span></li>
+      <li data-step="data"><span class="ic"></span>Loading the demo data<span class="t"></span></li>
+      <li data-step="ready"><span class="ic"></span>Ready<span class="t"></span></li>
+    </ol>
+    <div class="err" id="bootErr" role="alert"></div>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -165,7 +225,21 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const pct = v => v == null ? "—" : (v * 100).toFixed(1) + "%";
 const ms = v => v == null ? "—" : (v >= 100 ? v.toFixed(0) : v.toFixed(1)) + " ms";
 const usd = v => v == null ? "—" : "$" + (v < 0.01 ? v.toFixed(6) : v.toFixed(4));
-const api = async (path, opts) => { const r = await fetch(path, opts); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText); return r.json(); };
+const STATIC = window.BLACKBOX_STATIC || null;   // set by scripts/build_site.py for the GitHub Pages build
+let web = null, FS = null;
+async function api(path, opts) {
+  if (!STATIC) {
+    const r = await fetch(path, opts);
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+    return r.json();
+  }
+  const method = (opts && opts.method) || "GET";
+  const res = JSON.parse(web.handle(method, path, (opts && opts.body) || null));
+  if (method !== "GET") await syncfs(false);      // persist every write to IndexedDB
+  if (res.status >= 400) throw new Error(res.body.detail || "HTTP " + res.status);
+  return res.body;
+}
+const syncfs = populate => new Promise((ok, fail) => FS.syncfs(populate, err => err ? fail(err) : ok()));
 
 const state = { version: "", status: "", q: "", selected: null, versions: [], focus: location.hash.includes("focus") };
 
@@ -274,7 +348,7 @@ function renderEvals(runs) {
   }).join("");
   $("#evals").innerHTML = `<table><tr><th>run</th><th>answer acc.</th><th>refusal acc.</th><th>faithfulness</th><th>citation cov.</th><th>cases passed</th><th>gate</th></tr>${rows}</table>`;
   const blocked = base ? runs.filter(r => r !== base && r.created_at > base.created_at && M.some(m => r.metrics[m] < base.metrics[m] - 1e-12)).length : 0;
-  $("#p-gate").textContent = base ? `${blocked} planted regression${blocked === 1 ? "" : "s"} blocked by the gate` : "Regression gate";
+  $("#p-gate").textContent = base ? `${blocked} eval run${blocked === 1 ? "" : "s"} blocked by the gate` : "Regression gate";
 }
 
 // ------------------------------------------------------------------ list
@@ -350,6 +424,19 @@ async function openTrace(id) {
   $("#askb").onclick = () => ask($("#askq").value, $("#askp").value);
   $("#askq").addEventListener("keydown", e => { if (e.key === "Enter") ask($("#askq").value, $("#askp").value); });
 }
+$("#evalBtn").onclick = async () => {
+  const btn = $("#evalBtn"), out = $("#evalOut");
+  btn.disabled = true; out.textContent = "scoring 60 golden cases…";
+  await new Promise(r => setTimeout(r, 30));     // let the status paint before Python blocks the tab
+  try {
+    const r = await api("/api/evals/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ run: $("#evalRun").value }) });
+    out.innerHTML = `${r.counts.passed}/${r.counts.cases} cases · fingerprint <b>${esc(r.fingerprint)}</b> · ` +
+      (r.gate.passed ? `<span class="pill ok">✓ gate passed (exit 0)</span>` : `<span class="pill bad">✖ gate failed (exit 1)</span>`);
+    out.dataset.fingerprint = r.fingerprint; out.dataset.exit = r.exit_code;
+    await refresh();
+  } catch (e) { out.textContent = "Error: " + e.message; }
+  btn.disabled = false;
+};
 async function ask(question, preset) {
   if (!question || !question.trim()) return;
   const out = $("#askOut"); if (out) out.textContent = "running…";
@@ -381,8 +468,83 @@ async function refresh() {
   }
 }
 if (state.focus) document.body.classList.add("focus");  // #trace=<id>&focus -> replay-only view
-refresh();
-setInterval(() => { if (!document.hidden && !document.activeElement.matches("input")) refresh(); }, 5000);
+
+function bootStep(name, status) {
+  const li = document.querySelector(`#bootSteps li[data-step="${name}"]`);
+  li.className = status;
+  if (status === "run") li.dataset.t0 = performance.now();
+  if (status === "done") li.querySelector(".t").textContent = ((performance.now() - li.dataset.t0) / 1000).toFixed(1) + " s";
+}
+function withTimeout(promise, ms, what) {
+  return Promise.race([promise, new Promise((_, fail) => setTimeout(() => fail(new Error(`${what} timed out after ${ms / 1000} s`)), ms))]);
+}
+function loadScript(src) {
+  return new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = ok; s.onerror = () => fail(new Error("could not download " + src));
+    document.head.appendChild(s);
+  });
+}
+async function fetchBytes(url) {
+  const r = await fetch(url, { cache: "no-cache" });
+  if (!r.ok) throw new Error(`could not download ${url} (HTTP ${r.status})`);
+  return new Uint8Array(await r.arrayBuffer());
+}
+async function bootStatic() {
+  const boot = $("#boot"); boot.classList.add("on");
+  let step = "engine";
+  try {
+    bootStep("engine", "run");
+    await withTimeout(loadScript(STATIC.pyodide + "pyodide.js"), 60000, "Downloading the Python engine");
+    const py = await withTimeout(loadPyodide({ indexURL: STATIC.pyodide }), 90000, "Starting the Python engine");
+    bootStep("engine", "done");
+    step = "sqlite"; bootStep("sqlite", "run");
+    // Older Pyodide releases ship sqlite3 as a separate package; v314 bundles it in the stdlib.
+    try { py.runPython("import sqlite3"); }
+    catch (_) { await withTimeout(py.loadPackage("sqlite3"), 60000, "Loading sqlite3"); py.runPython("import sqlite3"); }
+    bootStep("sqlite", "done");
+    step = "data"; bootStep("data", "run");
+    const v = "?v=" + encodeURIComponent(STATIC.build);
+    const [code, db] = await withTimeout(Promise.all([fetchBytes("py.zip" + v), fetchBytes("demo.db" + v)]), 60000, "Loading the demo data");
+    py.unpackArchive(code.buffer, "zip");
+    FS = py.FS;
+    FS.writeFile("/home/pyodide/demo.db", db);             // pristine copy, used by "Reset demo data"
+    FS.mkdirTree("/data");
+    FS.mount(FS.filesystems.IDBFS, {}, "/data");
+    await syncfs(true);                                    // pull this browser's saved database, if any
+    if (!FS.analyzePath("/data/blackbox.db").exists) { FS.writeFile("/data/blackbox.db", db); await syncfs(false); }
+    web = py.pyimport("web");
+    web.start();
+    bootStep("data", "done");
+    step = "ready"; bootStep("ready", "run"); bootStep("ready", "done");
+    boot.classList.remove("on");
+  } catch (e) {
+    bootStep(step, "fail");
+    const err = $("#bootErr");
+    err.innerHTML = `<b>Couldn't start the in-browser engine.</b> ${esc(e.message || e)}.<br>The Python runtime is loaded from the jsDelivr CDN — check your connection or content blocker, then <button class="btn" id="bootRetry">Retry</button>`;
+    err.classList.add("on");
+    $("#bootRetry").onclick = () => location.reload();
+    throw e;
+  }
+  const h = await api("/api/health");
+  const banner = $("#staticBanner");
+  banner.innerHTML = `<b>Live demo, running entirely in your browser.</b> ${esc(h.runtime)}. ${esc(h.provider)}. Data you add is saved in this browser (IndexedDB). Build ${esc(STATIC.build)}.`;
+  banner.classList.add("on");
+  const reset = $("#resetBtn"); reset.style.display = "";
+  reset.onclick = async () => {
+    reset.disabled = true;
+    web.reset("/home/pyodide/demo.db");
+    await syncfs(false);
+    state.selected = null; $("#evalOut").textContent = ""; $("#replay").innerHTML = `<div class="empty">Select a request to replay it.</div>`;
+    await refresh(); reset.disabled = false;
+  };
+}
+
+(STATIC ? bootStatic() : Promise.resolve()).then(refresh).catch(e => console.warn("BLACK BOX did not start:", e.message || e));
+setInterval(() => {
+  if (STATIC && !web) return;                                   // engine still starting
+  if (!document.hidden && !document.activeElement.matches("input, select")) refresh().catch(e => console.warn("refresh failed:", e.message));
+}, 5000);
 </script>
 </body>
 </html>

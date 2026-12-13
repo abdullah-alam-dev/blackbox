@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,13 +24,44 @@ jobs:
         run: blackbox eval --json scorecard.json
       - name: Regression gate (must pass on this commit)
         run: blackbox gate
-      - name: Gate self-test (must FAIL on a planted prompt regression)
+      - name: Gate self-test (must FAIL on planted regressions)
         run: |
           if blackbox gate --set prompt=v1; then
-            echo "::error::gate did not catch the planted regression"; exit 1
+            echo "::error::gate did not catch the planted prompt regression"; exit 1
+          fi
+          if blackbox gate --set retriever=bm25 --set rerank=false --set exclude_archived=false; then
+            echo "::error::gate did not catch the planted retriever regression"; exit 1
           fi
       - uses: actions/upload-artifact@v4
         if: matrix.python-version == '3.11'
         with:
           name: scorecard
           path: scorecard.json
+
+  deploy-site:
+    # Static dashboard on GitHub Pages: Pyodide runs the Python in the visitor's browser.
+    needs: test-and-gate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Build static site (pre-seeded demo DB + smoke test of the shipped artifacts)
+        run: python scripts/build_site.py --out site
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          publish_branch: gh-pages
+          force_orphan: true
+          user_name: github-actions[bot]
+          user_email: 41898282+github-actions[bot]@users.noreply.github.com
+          commit_message: "deploy ${{ github.sha }}"

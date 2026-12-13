@@ -105,6 +105,17 @@ def get_tracer() -> Tracer | None:
     return _tracer
 
 
+@contextmanager
+def suspended() -> Iterator[None]:
+    """Temporarily stop recording (e.g. while scoring an eval run), then restore the same tracer."""
+    global _tracer
+    previous, _tracer = _tracer, None
+    try:
+        yield
+    finally:
+        _tracer = previous
+
+
 def current_trace() -> "Trace | None":
     return _current.get()
 

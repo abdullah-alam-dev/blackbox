@@ -90,9 +90,12 @@ def _loads(value: str | None) -> Any:
 
 
 class Store:
-    """Thread-safe SQLite store. One connection guarded by a lock (fine for a single process)."""
+    """Thread-safe SQLite store. One connection guarded by a lock (fine for a single process).
 
-    def __init__(self, path: str | Path = "blackbox.db"):
+    ``wal=False`` uses a rollback journal instead of WAL (needed under Pyodide/IDBFS).
+    """
+
+    def __init__(self, path: str | Path = "blackbox.db", wal: bool = True):
         self.path = str(path)
         if self.path != ":memory:":
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
@@ -101,7 +104,8 @@ class Store:
         self._conn.row_factory = sqlite3.Row
         with self._lock:
             if self.path != ":memory:":
-                self._conn.execute("PRAGMA journal_mode=WAL")
+                # WAL needs shared memory, which the browser (Emscripten) file system lacks.
+                self._conn.execute(f"PRAGMA journal_mode={'WAL' if wal else 'DELETE'}")
             self._conn.execute("PRAGMA synchronous=NORMAL")
             self._conn.execute("PRAGMA foreign_keys=ON")
             self._conn.executescript(SCHEMA)
