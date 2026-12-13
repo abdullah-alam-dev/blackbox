@@ -29,8 +29,8 @@ _CONTRACTIONS = (
     ("cannot", "can not"),
     ("won't", "will not"),
     ("n't", " not"),
-    ("’", "'"),
 )
+_CLITIC = re.compile(r"'(?:s|re|ve|ll|d|m)\b")
 
 _TOKEN = re.compile(r"[a-z]+|\d+(?:[.,]\d+)*")
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
@@ -40,10 +40,10 @@ _SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(\[])")
 
 
 def _normalize(text: str) -> str:
-    out = text.lower()
+    out = text.lower().replace("’", "'")
     for old, new in _CONTRACTIONS:
         out = out.replace(old, new)
-    return out
+    return _CLITIC.sub(" ", out)
 
 
 def normalize_number(raw: str) -> str:
@@ -69,6 +69,8 @@ def stem(word: str) -> str:
         w = w[:-3]
     elif len(w) > 4 and w.endswith("ed"):
         w = w[:-2]
+    if len(w) > 3 and w.endswith("e"):  # time/timing/timed -> tim, change/changed -> chang
+        w = w[:-1]
     return w
 
 
