@@ -111,6 +111,7 @@ pre { background: #0d0f12; border: 1px solid var(--line); border-radius: 8px; pa
 .btn.primary { background: #3a2a05; border-color: var(--amber); color: #ffd66b; }
 .note { color: var(--text-faint); font-size: 12px; margin-top: 8px; }
 .sr { position: absolute; left: -9999px; }
+body.focus .pitch, body.focus .toolbar, body.focus .kpis, body.focus .charts, body.focus .evals { display: none; }
 @media (max-width: 1200px) { .kpis { grid-template-columns: repeat(3, 1fr); } .charts { grid-template-columns: 1fr 1fr; } .main { grid-template-columns: 1fr; } .pitch { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
@@ -166,14 +167,14 @@ const ms = v => v == null ? "—" : (v >= 100 ? v.toFixed(0) : v.toFixed(1)) + "
 const usd = v => v == null ? "—" : "$" + (v < 0.01 ? v.toFixed(6) : v.toFixed(4));
 const api = async (path, opts) => { const r = await fetch(path, opts); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText); return r.json(); };
 
-const state = { version: "", status: "", q: "", selected: null, versions: [] };
+const state = { version: "", status: "", q: "", selected: null, versions: [], focus: location.hash.includes("focus") };
 
 // ------------------------------------------------------------------ outcome
 function outcome(t) {
   if (t.status === "error") return ["error", "bad", "✖ error"];
   if (t.refused) return ["refused", "mute", "⊘ refused"];
   if ((t.n_unsupported || 0) > 0) return ["flagged", "bad", `▲ ${t.n_unsupported} unsupported`];
-  return ["ok", "ok", "✓ grounded"];
+  return ["ok", "ok", "✓ supported"];
 }
 
 // ------------------------------------------------------------------ filters
@@ -184,7 +185,7 @@ function renderSeg(el, items, current, onPick) {
 function renderFilters() {
   renderSeg($("#ver"), [["", "All"], ...state.versions.map(v => [v, v + (v === "1.3.0" ? " (bug)" : v === "1.4.0" ? " (fix)" : "")])], state.version,
     v => { state.version = v; refresh(); });
-  renderSeg($("#status"), [["", "All"], ["flagged", "Flagged"], ["refused", "Refused"], ["error", "Errors"], ["ok", "Grounded"]], state.status,
+  renderSeg($("#status"), [["", "All"], ["flagged", "Flagged"], ["refused", "Refused"], ["error", "Errors"], ["ok", "Supported"]], state.status,
     v => { state.status = v; renderFilters(); loadRows(); });
 }
 
@@ -230,7 +231,7 @@ function lineChart(card, cfg, days) {
   const rel = days.findIndex((d, i) => i > 0 && d.versions.some(v => !days[i - 1].versions.includes(v)));
   if (rel > 0) {
     const xm = (x(rel) + x(rel - 1)) / 2, nv = days[rel].versions.find(v => !days[rel - 1].versions.includes(v));
-    g += `<line x1="${xm}" x2="${xm}" y1="${T}" y2="${H - B}" stroke="${css("--amber")}" stroke-dasharray="3 3"/><text x="${xm + 4}" y="${H - B - 5}" style="fill:${css("--amber")}">${esc(nv)} deployed</text>`;
+    g += `<line x1="${xm}" x2="${xm}" y1="${T}" y2="${H - B}" stroke="${css("--amber")}" stroke-dasharray="3 3"/><text x="${xm + 4}" y="${T + 9}" style="fill:${css("--amber")};paint-order:stroke;stroke:${css("--surface-1")};stroke-width:4px">${esc(nv)} deployed</text>`;
   }
   for (const [k, label, color] of cfg.series) {
     const pts = days.map((d, i) => d[k] == null ? null : [x(i), y(d[k])]).filter(Boolean);
@@ -273,7 +274,7 @@ function renderEvals(runs) {
   }).join("");
   $("#evals").innerHTML = `<table><tr><th>run</th><th>answer acc.</th><th>refusal acc.</th><th>faithfulness</th><th>citation cov.</th><th>cases passed</th><th>gate</th></tr>${rows}</table>`;
   const blocked = base ? runs.filter(r => r !== base && r.created_at > base.created_at && M.some(m => r.metrics[m] < base.metrics[m] - 1e-12)).length : 0;
-  $("#p-gate").textContent = base ? `${blocked} regression${blocked === 1 ? "" : "s"} blocked by the gate` : "Regression gate";
+  $("#p-gate").textContent = base ? `${blocked} planted regression${blocked === 1 ? "" : "s"} blocked by the gate` : "Regression gate";
 }
 
 // ------------------------------------------------------------------ list
@@ -314,7 +315,7 @@ function renderClaims(claims) {
 }
 async function openTrace(id) {
   state.selected = id;
-  history.replaceState(null, "", "#trace=" + id);
+  history.replaceState(null, "", "#trace=" + id + (state.focus ? "&focus" : ""));
   document.querySelectorAll(".row").forEach(r => r.classList.toggle("sel", r.dataset.id === id));
   const { trace: t, timeline, claims } = await api("/api/traces/" + id);
   const total = t.latency_ms || 1;
@@ -379,6 +380,7 @@ async function refresh() {
     if (id) openTrace(id);
   }
 }
+if (state.focus) document.body.classList.add("focus");  // #trace=<id>&focus -> replay-only view
 refresh();
 setInterval(() => { if (!document.hidden && !document.activeElement.matches("input")) refresh(); }, 5000);
 </script>

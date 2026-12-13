@@ -71,8 +71,5 @@ def test_timeseries_buckets_by_utc_day():
     days = M.timeseries(ROWS)
     assert [d["day"] for d in days] == ["1970-01-01", "1970-01-02"]
     assert days[0]["requests"] == 3 and days[1]["errors"] == 1 and days[1]["versions"] == ["2"]
-
-
-def test_stage_latency():
     out = M.stage_latency([{"name": "a", "latency_ms": 1}, {"name": "a", "latency_ms": 3}, {"name": "b", "latency_ms": 5}])
     assert out["a"] == {"p50": 2.0, "p95": pytest.approx(2.9), "count": 2} and out["b"]["p95"] == 5

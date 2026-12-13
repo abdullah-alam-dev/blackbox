@@ -98,7 +98,9 @@ def mark_terms(text: str, terms: list[str] | set[str]) -> list[list[Any]]:
 def explain(trace: dict[str, Any]) -> list[dict[str, Any]]:
     """Per claim: verdict + the exact chunk behind it (with its metadata), or None if unsupported."""
     analysis = trace.get("analysis") or {}
-    passages = (trace.get("chunks") or {}).get("prompt") or []
+    chunks = trace.get("chunks") or {}
+    # same fallback order the tracer used when it ran the analysis
+    passages = chunks.get("prompt") or chunks.get("reranked") or chunks.get("retrieved") or []
     out = []
     for claim in analysis.get("claims", []):
         chunk = passages[claim["passage"] - 1] if claim.get("passage") and claim["passage"] <= len(passages) else None

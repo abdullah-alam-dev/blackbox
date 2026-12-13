@@ -47,8 +47,8 @@ def _record_evals(store: Store) -> list[dict[str, Any]]:
     runs = [
         ("release 1.3.0", "v1", {}, WEEK_START + 6 * 3600),
         ("release 1.4.0", "v2", {}, WEEK_START + 4 * DAY + 6 * 3600),
-        ("PR: shorten system prompt (blocked)", "v2", {"prompt": "v1"}, WEEK_START + 6 * DAY + 15 * 3600),
-        ("PR: switch to BM25-only retrieval (blocked)", "v2",
+        ("planted regression: loose v1 prompt", "v2", {"prompt": "v1"}, WEEK_START + 6 * DAY + 15 * 3600),
+        ("planted regression: BM25-only retrieval", "v2",
          {"retriever": "bm25", "rerank": "false", "exclude_archived": "false"}, WEEK_START + 6 * DAY + 17 * 3600),
     ]
     out = []

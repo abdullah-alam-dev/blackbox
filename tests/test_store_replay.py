@@ -44,6 +44,14 @@ def test_stale_chunk_answer_is_traced_to_archived_chunk(tracer):
     assert any(seg[1] for seg in claims[0]["evidence_marked"])
 
 
+def test_explain_falls_back_to_retrieved_chunks(tracer):
+    with blackbox.trace("ask") as t:
+        t.record_chunks("retrieved", [{"id": "c1", "text": "Pro costs $59 per month."}])
+        t.record(answer="Pro costs $59 per month [1].")
+    claims = replay.explain(tracer.store.get_trace(t.id))
+    assert claims[0]["supported"] and claims[0]["chunk"]["chunk_id"] == "c1"
+
+
 def test_rerank_movement_is_reconstructed(tracer):
     res = _ask("How much does the Pro plan cost?", preset="v2")
     tl = replay.timeline(tracer.store.get_trace(res.trace_id))
