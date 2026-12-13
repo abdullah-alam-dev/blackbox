@@ -221,6 +221,8 @@ scripts/    bench_overhead.py · build_site.py (static site + smoke test) · e2e
 
 * `pytest`: **80 passed**, from a fresh clone and a fresh venv installed only from `requirements.txt`, on Python 3.14.5 and on Python 3.11.18.
 * `blackbox gate` exits 0 on this commit. It exits 1 with `--set prompt=v1` and with the BM25-only retriever settings. CI asserts the prompt case on every push.
+* GitHub Actions runs tests plus gate checks on Python 3.11, 3.12, 3.13 and 3.14 on every push. On `master` it then builds the static site, smoke-tests it and deploys it to `gh-pages`; the deploy commits are made by `github-actions[bot]`.
+* The live site passes `scripts/e2e_live.py` in Chrome with **zero console, page or network errors**, on a desktop viewport and at 375 px. Covered: boot, overview, charts, ask, flagged-trace replay with byte-identical re-execution, an in-browser golden eval (`e575b0c98a7e302c`, 54/60, exit 0), a planted regression eval (exit 1), persistence across reload, and reset.
 * Golden scorecards are reproducible exactly: identical fingerprints across runs, Python versions and the dashboard's seeded eval runs.
 
 ## Limitations (honest)
