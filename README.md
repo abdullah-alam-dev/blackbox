@@ -1,6 +1,6 @@
 <div align="center">
 
-![BLACK BOX — The flight recorder for AI apps: animated radar sweep over recorded traces, 80 tests, 60 golden evals, 93.9% accuracy, 100% faithfulness](docs/readme/hero-flight-recorder.svg)
+[![BLACK BOX — grand animated flight-recorder hero: glowing orange recorder core, rotating radar sweep, blinking REC, traces streaming in as light pulses, timeline scrubber](docs/readme/hero-blackbox.svg)](https://abdullah-alam-dev.github.io/blackbox/)
 
 # 🛩 BLACK BOX
 
@@ -21,15 +21,29 @@
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | **80** | **60** | **93.9%** | **100%** | **100%** | **168** | **21** |
 
+![Animated proof strip: 80 tests, 60 golden evals, 93.9% accuracy, 100% faithfulness, 100% citation coverage, 168 traces](docs/readme/proof-strip.svg)
+
 ### ▶ [**Open the live demo → abdullah-alam-dev.github.io/blackbox**](https://abdullah-alam-dev.github.io/blackbox/)
 
 *Runs entirely in your browser (Python via Pyodide). No server. No sign-up. No API key.*
 
-[🚀 First 60 seconds](#-your-first-60-seconds) · [🧭 How it works](#-how-it-works) · [📊 The proof](#-the-proof-measured-not-claimed) · [⚡ Quickstart](#-quickstart) · [🏗 Architecture](#-architecture--repo-map) · [⚠ Limitations](#-honest-limitations) · [🗺 Roadmap](#-roadmap)
+[🎬 Hallucination caught](#-the-seeded-hallucination-in-5-lines) · [🚀 First 60 seconds](#-your-first-60-seconds) · [🖼 Gallery](#-gallery) · [🧭 How it works](#-how-it-works) · [📊 The proof](#-the-proof-measured-not-claimed) · [⚡ Quickstart](#-quickstart) · [🏗 Architecture](#-architecture--repo-map) · [⚠ Limitations](#-honest-limitations) · [🗺 Roadmap](#-roadmap)
 
-![BLACK BOX dashboard](docs/screenshots/dashboard.png)
+![BLACK BOX dashboard — recorded traces, flagged answers, latency and cost](docs/screenshots/dashboard.png)
 
 </div>
+
+![Animated recorder-tape divider](docs/readme/divider-tape.svg)
+
+## 🎬 The seeded hallucination, in 5 lines
+
+![Animated story: customer asks about SSO, app answers with a fabricated citation, BLACK BOX flags NO SUPPORTING CHUNK at 33% coverage, replay finds the lost grounding rule, 1.4.0 fixes it and the gate blocks regression with exit 1](docs/readme/hallucination-caught.svg)
+
+1. A customer asks the demo app (release **1.3.0**): *"Is SSO available on the Pro plan?"*
+2. It answers *"SSO is included on every paid plan, including Pro [2]."* — citation looks real, so a citation check passes.
+3. BLACK BOX checks every passage the model saw: **NO SUPPORTING CHUNK**, best coverage **33%**. The citation is fabricated.
+4. Release **1.4.0** restores the grounding rule; flagged answers fall **21 of 88 (23.9%) → 0 of 60**.
+5. The golden set guards the fix forever: loose prompt returns → `blackbox gate` **fails, exit 1** (−14.3 accuracy, −12.9 faithfulness).
 
 ---
 
@@ -64,6 +78,15 @@ When an LLM app gives a wrong answer, nobody can replay what happened. BLACK BOX
 | 🔑 **Works with no API key** | A deterministic fake LLM and a 33-document corpus power the demo; any OpenAI-compatible endpoint (Gemini included) plugs in behind the same interface. |
 
 ---
+
+## 🖼 Gallery
+
+| Dashboard — every request on tape | Replay — the fabricated citation, caught | Replay — the stale archived chunk |
+|:---:|:---:|:---:|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Hallucination replay](docs/screenshots/replay-hallucination.png) | ![Stale-chunk replay](docs/screenshots/replay-stale-chunk.png) |
+| 168 traces · 21 flagged · latency & cost | NO SUPPORTING CHUNK · 33% coverage | $49 from archived `price-list-2023` vs current $59 |
+
+![Animated recorder-tape divider](docs/readme/divider-tape.svg)
 
 ## 🧭 How it works
 
@@ -114,6 +137,8 @@ def ask(question):
 - With recording off, every call is a no-op. Storage errors are logged and counted, never raised into your app.
 
 ---
+
+![Animated recorder-tape divider](docs/readme/divider-tape.svg)
 
 ## 📊 The proof, measured not claimed
 
@@ -259,6 +284,8 @@ docs/       screenshots/ — dashboard, hallucination replay, stale-chunk replay
 Design choices worth noticing: the SDK, evals, and CLI are **stdlib-only** (`dependencies = []` in `pyproject.toml`; FastAPI/uvicorn are an optional dashboard extra); one shared `router.py` means the server and the in-browser build can never drift apart; and the faithfulness checker is deterministic by design, so a gate verdict is reproducible to the byte.
 
 ---
+
+![Animated recorder-tape divider](docs/readme/divider-tape.svg)
 
 ## ⚠ Honest limitations
 
