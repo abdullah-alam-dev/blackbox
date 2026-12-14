@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 84" width="1200" height="84" role="img" aria-label="Recorder tape divider">
+<rect width="1200" height="84" fill="#05070f"/>
+<path d="M0 42 Q75 8 150 42 T300 42 T450 42 T600 42 T750 42 T900 42 T1050 42 T1200 42" fill="none" stroke="#ff7a1a" stroke-width="3" stroke-dasharray="10 8"><animate attributeName="stroke-dashoffset" values="72;0" dur="1.4s" repeatCount="indefinite"/></path>
+<circle r="7" fill="#fff" stroke="#ff2438" stroke-width="3"><animateMotion dur="5s" repeatCount="indefinite" path="M0 42 Q75 8 150 42 T300 42 T450 42 T600 42 T750 42 T900 42 T1050 42 T1200 42"/></circle>
+<text x="600" y="76" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#8fa6c4" letter-spacing="4">● REC — EVERY REQUEST ON TAPE</text></svg>
