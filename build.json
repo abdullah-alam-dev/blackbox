@@ -1,0 +1,12 @@
+{
+  "commit": "88feb845048af766b1215386c28b808e7a42c306",
+  "built_at": "2026-12-14T16:07:42Z",
+  "pyodide": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
+  "traces": 168,
+  "python_files": 54,
+  "smoke": {
+    "golden_fingerprint": "e575b0c98a7e302c",
+    "cases_passed": 54,
+    "planted_regression_exit": 1
+  }
+}
