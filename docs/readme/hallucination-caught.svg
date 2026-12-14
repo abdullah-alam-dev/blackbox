@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Seeded hallucination caught and gated">
+<defs><linearGradient id="bg2" x1="0" x2="1"><stop offset="0" stop-color="#05070f"/><stop offset="1" stop-color="#160b12"/></linearGradient></defs>
+<rect width="1200" height="360" fill="url(#bg2)"/>
+<text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="25" font-weight="900" fill="#fff">🎬 THE HALLUCINATION, CAUGHT ON TAPE</text>
+<g opacity="0"><animate attributeName="opacity" values="0;1;1;1" keyTimes="0;.08;.9;1" begin="0s" dur="14s" repeatCount="indefinite"/>
+<rect x="25" y="78" width="205" height="190" rx="16" fill="#0d1526" stroke="#57c7ff" stroke-width="2"/>
+<text x="43" y="112" font-family="Arial" font-size="14" font-weight="800" fill="#57c7ff" letter-spacing="1">1 · CUSTOMER ASKS</text><text x="43" y="150" font-family="Arial" font-size="16" fill="#dbe7f7">“Is SSO available</text><text x="43" y="176" font-family="Arial" font-size="16" fill="#dbe7f7">on the Pro plan?”</text><text x="43" y="202" font-family="Arial" font-size="16" fill="#dbe7f7"></text><text x="43" y="228" font-family="Arial" font-size="16" fill="#dbe7f7">release 1.3.0</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;1;1;1" keyTimes="0;.08;.9;1" begin="1.4s" dur="14s" repeatCount="indefinite"/>
+<rect x="255" y="78" width="205" height="190" rx="16" fill="#0d1526" stroke="#ffd166" stroke-width="2"/>
+<text x="273" y="112" font-family="Arial" font-size="14" font-weight="800" fill="#ffd166" letter-spacing="1">2 · APP ANSWERS</text><text x="273" y="150" font-family="Arial" font-size="16" fill="#dbe7f7">“SSO is included on</text><text x="273" y="176" font-family="Arial" font-size="16" fill="#dbe7f7">every paid plan,</text><text x="273" y="202" font-family="Arial" font-size="16" fill="#dbe7f7">including Pro [2].”</text><text x="273" y="228" font-family="Arial" font-size="16" fill="#dbe7f7"></text><text x="273" y="254" font-family="Arial" font-size="16" fill="#dbe7f7">citation looks real ✓</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;1;1;1" keyTimes="0;.08;.9;1" begin="2.8s" dur="14s" repeatCount="indefinite"/>
+<rect x="485" y="78" width="205" height="190" rx="16" fill="#260d12" stroke="#ff2438" stroke-width="3">
+<animate attributeName="stroke-opacity" values="1;.25;1" dur=".8s" repeatCount="indefinite"/></rect>
+<text x="503" y="112" font-family="Arial" font-size="14" font-weight="800" fill="#ff8a94">3 · BLACK BOX CHECKS</text>
+<text x="503" y="150" font-family="Arial" font-size="17" font-weight="800" fill="#ff5f6d">🚩 NO SUPPORTING</text>
+<text x="503" y="176" font-family="Arial" font-size="17" font-weight="800" fill="#ff5f6d">CHUNK</text>
+<text x="503" y="208" font-family="Arial" font-size="16" fill="#ffd7db">best coverage 33%</text>
+<text x="503" y="234" font-family="Arial" font-size="16" fill="#ffd7db">citation fabricated</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;1;1;1" keyTimes="0;.08;.9;1" begin="4.2s" dur="14s" repeatCount="indefinite"/>
+<rect x="715" y="78" width="205" height="190" rx="16" fill="#0d1526" stroke="#b18cff" stroke-width="2"/>
+<text x="733" y="112" font-family="Arial" font-size="14" font-weight="800" fill="#b18cff" letter-spacing="1">4 · REPLAY + FIX</text><text x="733" y="150" font-family="Arial" font-size="16" fill="#dbe7f7">prompt had lost its</text><text x="733" y="176" font-family="Arial" font-size="16" fill="#dbe7f7">grounding rule</text><text x="733" y="202" font-family="Arial" font-size="16" fill="#dbe7f7"></text><text x="733" y="228" font-family="Arial" font-size="16" fill="#dbe7f7">1.4.0 restores it</text><text x="733" y="254" font-family="Arial" font-size="16" fill="#dbe7f7">flagged 21/88 → 0/60</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;1;1;1" keyTimes="0;.08;.9;1" begin="5.6s" dur="14s" repeatCount="indefinite"/>
+<rect x="945" y="78" width="230" height="190" rx="16" fill="#0a2116" stroke="#3ddc84" stroke-width="3"/>
+<text x="963" y="112" font-family="Arial" font-size="14" font-weight="800" fill="#8ff0b3">5 · GATE GUARDS IT</text>
+<text x="963" y="150" font-family="Arial" font-size="18" font-weight="800" fill="#3ddc84">✓ GROUNDED</text>
+<text x="963" y="182" font-family="Arial" font-size="16" fill="#d8ffe6">loose prompt returns?</text>
+<text x="963" y="210" font-family="Arial" font-size="16" font-weight="800" fill="#ff8a94">⛔ gate fails · exit 1</text>
+<text x="963" y="238" font-family="Arial" font-size="15" fill="#d8ffe6">−14.3 acc · −12.9 faith</text></g>
+<g fill="#ff7a1a" font-size="28" font-family="Arial" font-weight="900">
+<text x="232" y="182">›</text><text x="462" y="182">›</text><text x="692" y="182">›</text><text x="922" y="182">›</text></g>
+<rect x="70" y="304" width="1060" height="7" rx="3.5" fill="#22304a"/>
+<rect x="70" y="304" width="1060" height="7" rx="3.5" fill="#ff7a1a"><animate attributeName="width" values="0;1060" dur="14s" repeatCount="indefinite"/></rect>
+<text x="600" y="340" text-anchor="middle" font-family="Arial" font-size="15" fill="#8fa6c4">recorded · replayed · proven · gated — deterministically, no LLM judge</text>
+</svg>
