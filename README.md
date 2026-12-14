@@ -1,5 +1,7 @@
 <div align="center">
 
+![BLACK BOX — The flight recorder for AI apps: animated radar sweep over recorded traces, 80 tests, 60 golden evals, 93.9% accuracy, 100% faithfulness](docs/readme/hero-flight-recorder.svg)
+
 # 🛩 BLACK BOX
 
 ### The flight recorder for AI apps
@@ -43,6 +45,8 @@ When an LLM app gives a wrong answer, nobody can replay what happened. BLACK BOX
 4. Release **1.4.0** restores a grounded prompt, adds a freshness-aware reranker, and keeps archived docs out of the prompt. Flagged answers drop from **21 of 88 (23.9%)** to **0 of 60**.
 5. The golden set now guards the fix. Re-introduce the loose prompt and `blackbox gate` **fails with exit 1** (answer accuracy **−14.3 pts**, faithfulness **−12.9 pts**) — and so does CI.
 
+![Animated claim check: the seeded SSO claim flashes red — no supporting chunk, 33% best coverage — then turns green at 100% faithfulness in release 1.4.0; the gate fails with exit 1 if the loose prompt returns](docs/readme/claim-flag-to-green.svg)
+
 ![Replay of the seeded hallucination](docs/screenshots/replay-hallucination.png)
 
 **The second failure mode is subtler:** *"How much does the Pro plan cost?"* gets **$49** on 1.3.0. The claim is *supported* — but the replay traces it to `price-list-2023#0`, an **archived** price list that lexical retrieval ranked first. A "supported" verdict only means a chunk backs the claim; the archived badge tells you the source itself was stale.
@@ -62,6 +66,8 @@ When an LLM app gives a wrong answer, nobody can replay what happened. BLACK BOX
 ---
 
 ## 🧭 How it works
+
+![Animated timeline replay scrubber lighting retrieve, rerank, prompt, generate and answer spans in sequence](docs/readme/replay-scrubber.svg)
 
 ```mermaid
 flowchart LR

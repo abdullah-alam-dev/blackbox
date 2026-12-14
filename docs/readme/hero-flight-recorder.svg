@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" role="img" aria-labelledby="t d">
+<title id="t">BLACK BOX — The flight recorder for AI apps</title>
+<desc id="d">Animated flight-recorder radar sweeping over recorded AI traces, with verified stats: 80 tests, 60 golden evals, 93.9 percent accuracy, 100 percent faithfulness, 168 traces, 21 flagged.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#070708"/><stop offset=".55" stop-color="#14100c"/><stop offset="1" stop-color="#1d0f06"/></linearGradient>
+<linearGradient id="org" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5a00"/><stop offset=".55" stop-color="#ff9a1f"/><stop offset="1" stop-color="#ffd166"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ff7a00" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></radialGradient>
+<linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a00" stop-opacity="0"/><stop offset="1" stop-color="#ff7a00" stop-opacity=".65"/></linearGradient>
+</defs>
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.title{font-family:Arial,Helvetica,sans-serif;font-weight:900;letter-spacing:6px}
+@keyframes blink{0%,55%{opacity:1}56%,100%{opacity:.15}}
+@keyframes pulse{0%{r:4;opacity:1}70%{r:18;opacity:0}100%{r:18;opacity:0}}
+@keyframes dash{to{stroke-dashoffset:-240}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes shimmer{0%{opacity:.35}50%{opacity:1}100%{opacity:.35}}
+.rec{animation:blink 1.2s steps(1) infinite}.ring{animation:pulse 2.4s ease-out infinite}
+.trace{stroke-dasharray:10 8;animation:dash 3s linear infinite}
+.floaty{animation:floaty 5s ease-in-out infinite}.shim{animation:shimmer 3s ease-in-out infinite}
+</style>
+<rect width="1200" height="380" rx="24" fill="url(#bg)"/>
+<rect x="1" y="1" width="1198" height="378" rx="23" fill="none" stroke="#ff7a00" stroke-opacity=".45" stroke-width="2"/>
+<!-- grid -->
+<g stroke="#ffffff" stroke-opacity=".05"><path d="M0 76H1200M0 152H1200M0 228H1200M0 304H1200M200 0V380M400 0V380M600 0V380M800 0V380M1000 0V380"/></g>
+<circle cx="955" cy="178" r="190" fill="url(#glow)"/>
+<!-- radar -->
+<g transform="translate(955 178)">
+<circle r="132" fill="#0b0b0d" fill-opacity=".72" stroke="#ff7a00" stroke-opacity=".55" stroke-width="2"/>
+<circle r="96" fill="none" stroke="#ff9a1f" stroke-opacity=".35"/><circle r="60" fill="none" stroke="#ff9a1f" stroke-opacity=".35"/><circle r="26" fill="none" stroke="#ff9a1f" stroke-opacity=".45"/>
+<path d="M-132 0H132M0-132V132" stroke="#ff9a1f" stroke-opacity=".25"/>
+<g><path d="M0 0 L132 0 A132 132 0 0 0 93 -93 Z" fill="url(#sweep)"/><line x1="0" y1="0" x2="132" y2="0" stroke="#ffb347" stroke-width="3" stroke-linecap="round"/>
+<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite"/></g>
+<circle cx="58" cy="-70" r="5" fill="#ffd166"/><circle class="ring" cx="58" cy="-70" r="4" fill="none" stroke="#ffd166" stroke-width="2"/>
+<circle cx="-72" cy="44" r="5" fill="#ff3b30"/><circle class="ring" cx="-72" cy="44" r="4" fill="none" stroke="#ff3b30" stroke-width="2" style="animation-delay:1.2s"/>
+<circle cx="24" cy="88" r="4" fill="#2ee66b"/>
+<circle r="6" fill="#ff7a00"/><circle r="2.5" fill="#fff"/>
+</g>
+<!-- REC -->
+<g class="floaty"><circle class="rec" cx="62" cy="58" r="9" fill="#ff3b30"/><text x="82" y="66" font-size="19" font-weight="700" fill="#ff6b61" letter-spacing="3">REC</text>
+<text x="150" y="66" font-size="16" fill="#c9b8a6">TRACE 168 · SPANS · CHUNKS · CITATIONS</text></g>
+<text x="58" y="148" class="title" font-size="76" fill="#ffffff">BLACK <tspan fill="url(#org)">BOX</tspan></text>
+<text x="62" y="192" font-size="30" font-weight="700" fill="#ffd9ae">The flight recorder for AI apps.</text>
+<text x="62" y="226" font-size="18" fill="#d8cfc4">Planes have black boxes. AI apps don&#8217;t &#8212; until now.</text>
+<!-- animated trace waveform -->
+<path class="trace" d="M62 262 H150 L172 232 L198 288 L222 248 L244 262 H340 L362 238 L386 284 L410 262 H560" fill="none" stroke="url(#org)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="560" cy="262" r="5" fill="#ffd166"><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle>
+<!-- stats strip -->
+<g font-size="16" font-weight="700">
+<rect x="58" y="292" width="700" height="52" rx="26" fill="#ffffff" fill-opacity=".06" stroke="#ff7a00" stroke-opacity=".4"/>
+<text x="82" y="325" fill="#fff">80 tests</text><text x="188" y="325" fill="#ff9a1f">&#183;</text>
+<text x="208" y="325" fill="#fff">60 golden</text><text x="330" y="325" fill="#ff9a1f">&#183;</text>
+<text x="350" y="325" fill="#ffd166">93.9% accuracy</text><text x="522" y="325" fill="#ff9a1f">&#183;</text>
+<text x="542" y="325" fill="#2ee66b">100% faithfulness</text>
+</g>
+<text class="shim" x="955" y="348" text-anchor="middle" font-size="15" fill="#ffcf9e" letter-spacing="2">REPLAY EVERY BAD ANSWER</text>
+</svg>
